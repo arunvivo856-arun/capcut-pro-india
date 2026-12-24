@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b20"><meta name="description" content="CAPCUT PRO INDIA video studio">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>CAPCUT PRO INDIA</title>
+<style>
+:root{color-scheme:dark;--bg:#100b20;--panel:#1d1730;--line:#39304f;--pink:#e84bff;--cyan:#55d9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#38204e 0,transparent 35%),var(--bg);color:#fff;font:16px system-ui,Arial}
+header{padding:22px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:900;letter-spacing:.4px}.logo span{color:var(--pink)}.tag{font-size:11px;color:#c7b9dc}
+main{max-width:920px;margin:auto;padding:22px 16px}.hero h1{font-size:clamp(30px,7vw,48px);line-height:1.04;margin:10px 0}.hero p{color:#c9c1d7}
+.card{background:linear-gradient(145deg,#241b3b,#171226);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0}
+button,.pick{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(90deg,#b52fe0,#5a6cff);color:white;font-weight:750;font-size:15px;cursor:pointer;display:inline-block}
+button.secondary{background:#302642;border:1px solid #55486a}button:disabled{opacity:.45}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.stage{background:#08070d;border-radius:14px;min-height:180px;display:grid;place-items:center;overflow:hidden}.stage video{width:100%;max-height:420px;display:none}
+input[type=file]{display:none}label{display:block;margin:12px 0 6px;color:#d4cbe3}input[type=range]{width:100%;accent-color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.tile{background:#2b2240;border:1px solid #4b3d63;padding:14px;border-radius:12px;color:#eee}
+.small{font-size:12px;color:#a99dbb}.status{color:var(--cyan);min-height:22px}
+footer{text-align:center;color:#9186a5;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div><div class="logo">✦ CAPCUT PRO <span>INDIA</span></div><div class="tag">INDEPENDENT VIDEO STUDIO</div></div><div class="tag">PWA • BETA</div></header>
+<main>
+<section class="hero"><div class="tag">✦ YOUR CREATIVE SPACE</div><h1>Make every<br>frame shine.</h1><p>आपकी वीडियो एडिटिंग की शुरुआत यहीं से। वीडियो चुनें और प्रीव्यू देखें।</p></section>
+<section class="card">
+<h2>नया प्रोजेक्ट</h2><p class="small">अपने फोन या डिवाइस से वीडियो चुनें।</p>
+<div class="actions"><label class="pick" for="videoFile">＋ वीडियो चुनें</label><input id="videoFile" type="file" accept="video/*"><button id="clearBtn" class="secondary">रीसेट</button></div>
+<div class="stage" style="margin-top:15px"><div id="placeholder">अभी कोई वीडियो नहीं चुना गया</div><video id="preview" controls playsinline></video></div>
+<div id="fileInfo" class="small"></div><div id="status" class="status" role="status"></div>
+<label for="seek">प्रीव्यू पोजिशन</label><input id="seek" type="range" min="0" max="100" value="0">
+<div class="actions"><button id="playBtn" disabled>▶ चलाएँ</button><button id="pauseBtn" class="secondary" disabled>Ⅱ रोकें</button></div>
+<p class="small">नोट: यह शुरुआती PWA बिल्ड है। अभी वास्तविक ट्रिम/इफेक्ट रेंडर और MP4 एक्सपोर्ट शामिल नहीं हैं।</p>
+</section>
+<section class="card"><h2>Quick tools</h2><div class="grid">
+<div class="tile">✂️<br><b>Trim</b><div class="small">जल्द आ रहा है</div></div>
+<div class="tile">Aa<br><b>Text Studio</b><div class="small">जल्द आ रहा है</div></div>
+<div class="tile">◐<br><b>Filters</b><div class="small">जल्द आ रहा है</div></div>
+<div class="tile">♫<br><b>Audio</b><div class="small">जल्द आ रहा है</div></div>
+</div></section>
+<section class="card"><h2>इंस्टॉल करें</h2><p class="small">Chrome के मेन्यू में “Install app” या “Add to Home screen” चुनें।</p><button id="installBtn" class="secondary" hidden>Install app</button></section>
+</main><footer>CAPCUT PRO INDIA • Independent project. Not affiliated with CapCut or ByteDance.</footer>
+<script>
+const file=document.querySelector('#videoFile'), video=document.querySelector('#preview'), placeholder=document.querySelector('#placeholder'), info=document.querySelector('#fileInfo'), status=document.querySelector('#status'), seek=document.querySelector('#seek');
+let currentUrl=null;
+file.addEventListener('change',()=>{const f=file.files[0];if(!f)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(f);video.src=currentUrl;video.style.display='block';placeholder.style.display='none';info.textContent=`${f.name} • ${(f.size/1048576).toFixed(1)} MB`;status.textContent='वीडियो लोड हो गया।';document.querySelector('#playBtn').disabled=false;document.querySelector('#pauseBtn').disabled=false;});
+document.querySelector('#playBtn').onclick=()=>video.play();document.querySelector('#pauseBtn').onclick=()=>video.pause();
+video.addEventListener('timeupdate',()=>{if(video.duration)seek.value=video.currentTime/video.duration*100;});
+seek.addEventListener('input',()=>{if(video.duration)video.currentTime=seek.value/100*video.duration;});
+document.querySelector('#clearBtn').onclick=()=>{video.pause();video.removeAttribute('src');video.load();video.style.display='none';placeholder.style.display='block';file.value='';info.textContent='';status.textContent='';seek.value=0;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;document.querySelector('#playBtn').disabled=true;document.querySelector('#pauseBtn').disabled=true;};
+let deferredPrompt;const install=document.querySelector('#installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;install.hidden=false;});
+install.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;install.hidden=true;}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
